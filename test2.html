@@ -1,0 +1,34 @@
+<script type="module">
+async function initWebGPU(canvas) {
+  const adapter = await navigator.gpu?.requestAdapter();
+  if (!adapter) throw new Error("No WebGPU adapter");
+  const device = await adapter.requestDevice();
+  const ctx = canvas.getContext("webgpu");
+
+  // まずHDRを試す
+  try {
+    ctx.configure({
+      device,
+      format: "rgba16float",
+      toneMapping: { mode: "extended" },
+      // 実装がある環境では colorSpace 指定も効く場合がある（例: "display-p3" 等）
+      // colorSpace: "display-p3",
+    });
+    return { device, ctx, hdr: true, format: "rgba16float" };
+  } catch (e) {
+    console.log("err", e)
+    // HDR不可 → 通常SDR
+    const format = navigator.gpu.getPreferredCanvasFormat();
+    ctx.configure({ device, format, toneMapping: { mode: "standard" } });
+    return { device, ctx, hdr: false, format };
+  }
+}
+const canvas = document.createElement("canvas");
+const gpu = await initWebGPU(canvas);
+console.log(gpu);
+
+const txt = document.createElement("div");
+txt.style.whiteSpace = "pre-wrap";
+txt.textContent = JSON.stringify(gpu);
+document.body.appendChild(txt);
+</script>
