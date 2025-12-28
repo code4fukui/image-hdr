@@ -75,12 +75,11 @@ class ImageHDR extends HTMLElement {
   set mode(v) { this._mode = (v === "linear" || v === "reinhard" || v === "aces") ? v : "aces"; this._writeParams(); }
   get mode() { return this._mode; }
 
-  // 便利: 一発セット
-  setImage(width, height, rgbaFloat16Values) {
-    this._w = width | 0;
-    this._h = height | 0;
-    this._data = rgbaFloat16Values;
-    this._bits = rgbaFloat16Values ? packFloat16RGBAtoBitsU16(rgbaFloat16Values) : null;
+  setImage(imgdata) {
+    this._w = imgdata.width | 0;
+    this._h = imgdata.height | 0;
+    this._data = imgdata.data;
+    this._bits = imgdata.data ? packFloat16RGBAtoBitsU16(imgdata.data) : null;
     this._configureTexture();
     this._upload();
   }
